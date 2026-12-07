@@ -1,0 +1,157 @@
+# Task 6d - file sink (JSON files) + checkpoint
+## run 1: live, producer sends 200 events while the query runs (trigger 5 s)
+$ ./scripts/experiment_live.sh 0.1 --mode parsed --sink file --trigger "5 seconds" --run-seconds 40
+>>> 16:21:35 starting producer (200 events, 0.1s apart)
+[producer] sent 200 events to 'transactions' in 23.0s
+>>> 16:21:59 producer done, waiting for Spark to finish
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=parsed sink=file
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[app] file sink -> /app/output/parsed_file (checkpoint /app/checkpoints/parsed_file)
+[listener] query started id=d82df8d0-3ce4-4154-86a3-cf2c551abb5c name=parsed_file
+[app] query 'parsed_file' started, isActive=True
+[listener] batch=0 inputRows=0 triggerExecution=1746ms inputRows/s=0.0 processedRows/s=0.0 endOffset={"transactions":{"2":480,"1":72,"0":648}}
+16:21:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5112 milliseconds
+[listener] batch=1 inputRows=30 triggerExecution=5109ms inputRows/s=6.0 processedRows/s=5.9 endOffset={"transactions":{"2":490,"1":76,"0":664}}
+[listener] batch=2 inputRows=40 triggerExecution=1026ms inputRows/s=7.8 processedRows/s=39.0 endOffset={"transactions":{"2":506,"1":79,"0":685}}
+[listener] batch=3 inputRows=44 triggerExecution=1456ms inputRows/s=9.0 processedRows/s=30.2 endOffset={"transactions":{"2":523,"1":81,"0":710}}
+[listener] batch=4 inputRows=45 triggerExecution=836ms inputRows/s=9.0 processedRows/s=53.8 endOffset={"transactions":{"2":543,"1":83,"0":733}}
+[listener] batch=5 inputRows=41 triggerExecution=1255ms inputRows/s=8.2 processedRows/s=32.7 endOffset={"transactions":{"2":560,"1":84,"0":756}}
+[app] stopping query (status: Waiting for next trigger)
+[listener] query terminated id=d82df8d0-3ce4-4154-86a3-cf2c551abb5c exception=None
+[file] 16 part files under /app/output/parsed_file (+ _spark_metadata commit log)
+[file] batch read back: 200 rows
+[app] Spark session stopped
+$ ls output/parsed_file
+_spark_metadata
+part-00000-0560aa0d-dd2c-448c-a31f-e4f11eaa86e3-c000.json
+part-00000-1e2098cc-f1b1-4f0f-a301-b8b2e595c97b-c000.json
+part-00000-68b27e60-7c54-4a5a-9f53-4799a52a24e1-c000.json
+part-00000-d50d6b35-80d2-4e9f-830f-b888d9e6e6dc-c000.json
+part-00000-e90dc62d-09d3-4879-94c9-8e414a5cad1d-c000.json
+part-00000-ee4c72fe-3012-4aa4-9b3e-6500a3775776-c000.json
+part-00001-3b51546a-5a6a-469e-aea3-62a78a11147e-c000.json
+part-00001-4926d667-016c-4aa0-8b92-dcabe0bcc0c6-c000.json
+part-00001-5a5c2a1b-8b71-4a32-8ecd-8ea872cbcdeb-c000.json
+part-00001-9a57cc98-58fe-4ebb-afaf-60e849e8c9ee-c000.json
+part-00001-b30a2d77-4557-4154-832f-27447df935c6-c000.json
+part-00002-30c69780-c4e5-48ec-ad32-5730025f1766-c000.json
+part-00002-5901acb6-e268-4da3-94ea-e13ef66f826b-c000.json
+part-00002-96c7b374-fc5d-4b40-881d-171e31de4fed-c000.json
+part-00002-e4752480-d386-45f0-b61e-dc2ac56db66d-c000.json
+part-00002-e7a4b1df-0b11-47ce-a2fd-04809c957ad5-c000.json
+$ ls output/parsed_file/_spark_metadata  (one entry per micro-batch)
+0 1 2 3 4 5 
+$ head -2 output/parsed_file/part-*.json (first file)
+{"transaction_id":33,"user_id":109,"amount":104.9,"partition":0,"offset":664,"event_time":"2024-01-01T10:12:20.000Z"}
+{"transaction_id":34,"user_id":100,"amount":283.27,"partition":0,"offset":665,"event_time":"2024-01-01T10:12:26.000Z"}
+$ cat output/parsed_file/*.json | wc -l
+     200
+## run 2: restart with the same checkpoint, no new data -> nothing re-processed
+$ ./scripts/spark.sh --mode parsed --sink file --trigger available-now
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=parsed sink=file
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[app] file sink -> /app/output/parsed_file (checkpoint /app/checkpoints/parsed_file)
+[listener] query started id=d82df8d0-3ce4-4154-86a3-cf2c551abb5c name=parsed_file
+[app] query 'parsed_file' started, isActive=True
+[listener] query terminated id=d82df8d0-3ce4-4154-86a3-cf2c551abb5c exception=None
+[app] stopping query (status: Stopped)
+[file] 16 part files under /app/output/parsed_file (+ _spark_metadata commit log)
+[file] batch read back: 200 rows
+[app] Spark session stopped
+## run 3: query stopped, 200 more events produced, restart -> resumes exactly at the checkpointed offsets
+$ ./scripts/lab.sh kafka/producer.py --quiet
+[producer] sent 200 events to 'transactions' in 1.6s
+$ ./scripts/spark.sh --mode parsed --sink file --trigger available-now
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=parsed sink=file
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[app] file sink -> /app/output/parsed_file (checkpoint /app/checkpoints/parsed_file)
+[listener] query started id=d82df8d0-3ce4-4154-86a3-cf2c551abb5c name=parsed_file
+[app] query 'parsed_file' started, isActive=True
+[app] stopping query (status: Stopped)
+[file] 19 part files under /app/output/parsed_file (+ _spark_metadata commit log)
+[listener] batch=6 inputRows=200 triggerExecution=3235ms inputRows/s=0.0 processedRows/s=61.8 endOffset={"transactions":{"2":640,"1":96,"0":864}}
+[listener] query terminated id=d82df8d0-3ce4-4154-86a3-cf2c551abb5c exception=None
+[file] batch read back: 400 rows
+[app] Spark session stopped
+$ cat output/parsed_file/*.json | wc -l
+     400
+$ cat output/parsed_file/*.json | sort | uniq -d | wc -l   (duplicate lines)
+       0
+$ ls checkpoints/parsed_file/offsets ; ls checkpoints/parsed_file/commits
+0 1 2 3 4 5 6 
+0 1 2 3 4 5 6 
+$ tail -1 checkpoints/parsed_file/offsets/<last>
+{"transactions":{"2":640,"1":96,"0":864}}
+
+## part files: rows per file, grouped by write time (= micro-batch)
+$ for f in output/parsed_file/part-*.json; do wc -l < $f; done  (+ mtime)
+17:21:33 0 rows
+17:21:44 10 rows
+17:21:44 16 rows
+17:21:44 4 rows
+17:21:45 16 rows
+17:21:45 21 rows
+17:21:45 3 rows
+17:21:50 17 rows
+17:21:50 25 rows
+17:21:51 2 rows
+17:21:55 2 rows
+17:21:55 20 rows
+17:21:55 23 rows
+17:22:00 17 rows
+17:22:00 23 rows
+17:22:01 1 rows
+17:22:31 108 rows
+17:22:31 80 rows
+17:22:32 12 rows
+$ head -c 200 output/parsed_file/_spark_metadata/0
+v1
+{"path":"file:///app/output/parsed_file/part-00000-e90dc62d-09d3-4879-94c9-8e414a5cad1d-c000.json","size":0,"isDir":false,"modificationTime":1796660493879,"blockReplication":1,"blockSize":33554432,

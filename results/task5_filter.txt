@@ -1,0 +1,225 @@
+# Task 5 - filters. Expected from the CSV (awk): amount>300 -> 89 rows (sum 34902.55); user 108 & amount>300 -> 7 rows; value contains '"user_id":105' -> 29 rows
+## 5a numeric filter: amount > 300 (JSON parsed first)
+$ ./scripts/spark.sh --mode filter --threshold 300 --trigger available-now
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=filter sink=console
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[listener] query started id=391ebb7a-9ebe-47f2-b3f4-a7d91e882beb name=filter_console
+[app] query 'filter_console' started, isActive=True
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++--------------+-------+------+---------+------+-------------------+
+|transaction_id|user_id|amount|partition|offset|event_time         |
++--------------+-------+------+---------+------+-------------------+
+|6             |102    |474.14|0        |0     |2024-01-01 10:01:28|
+|15            |108    |353.71|0        |6     |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |7     |2024-01-01 10:05:04|
+|17            |100    |364.4 |0        |8     |2024-01-01 10:05:41|
+|24            |100    |450.75|0        |11    |2024-01-01 10:08:18|
+|28            |106    |382.22|0        |14    |2024-01-01 10:10:12|
+|37            |100    |375.85|0        |19    |2024-01-01 10:13:29|
+|39            |107    |489.87|0        |20    |2024-01-01 10:14:11|
+|52            |102    |369.51|0        |26    |2024-01-01 10:19:54|
+|56            |107    |407.74|0        |29    |2024-01-01 10:21:24|
+|57            |106    |445.59|0        |30    |2024-01-01 10:21:49|
+|64            |107    |381.39|0        |33    |2024-01-01 10:24:21|
+|74            |107    |424.74|0        |38    |2024-01-01 10:28:01|
+|78            |106    |358.52|0        |39    |2024-01-01 10:29:16|
+|83            |102    |460.97|0        |41    |2024-01-01 10:30:46|
+|85            |102    |374.99|0        |43    |2024-01-01 10:31:48|
+|86            |108    |369.82|0        |44    |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |45    |2024-01-01 10:32:44|
+|89            |100    |337.46|0        |47    |2024-01-01 10:33:27|
+|93            |100    |308.55|0        |49    |2024-01-01 10:34:43|
+|95            |106    |398.66|0        |50    |2024-01-01 10:35:31|
+|96            |108    |302.48|0        |51    |2024-01-01 10:36:11|
+|98            |106    |382.25|0        |53    |2024-01-01 10:36:48|
+|99            |102    |373.63|0        |54    |2024-01-01 10:37:11|
+|104           |109    |403.88|0        |56    |2024-01-01 10:39:12|
+|106           |100    |384.5 |0        |57    |2024-01-01 10:40:03|
+|111           |109    |325.8 |0        |59    |2024-01-01 10:41:34|
+|112           |100    |443.51|0        |60    |2024-01-01 10:41:51|
+|123           |100    |490.01|0        |64    |2024-01-01 10:45:20|
+|126           |109    |451.47|0        |65    |2024-01-01 10:46:18|
+|127           |100    |427.17|0        |66    |2024-01-01 10:46:35|
+|128           |107    |363.5 |0        |67    |2024-01-01 10:46:42|
+|141           |106    |435.29|0        |71    |2024-01-01 10:51:07|
+|143           |109    |487.11|0        |72    |2024-01-01 10:51:49|
+|147           |109    |330.54|0        |74    |2024-01-01 10:53:32|
+|148           |106    |455.66|0        |75    |2024-01-01 10:53:41|
+|163           |102    |484.71|0        |87    |2024-01-01 10:59:46|
+|174           |100    |454.82|0        |91    |2024-01-01 11:03:35|
+|175           |108    |300.06|0        |92    |2024-01-01 11:04:05|
+|176           |102    |326.69|0        |93    |2024-01-01 11:04:28|
+|180           |107    |311.53|0        |95    |2024-01-01 11:05:38|
+|181           |107    |397.08|0        |96    |2024-01-01 11:06:12|
+|183           |109    |320.61|0        |98    |2024-01-01 11:06:43|
+|187           |108    |300.91|0        |100   |2024-01-01 11:07:54|
+|190           |107    |368.2 |0        |101   |2024-01-01 11:09:19|
+|192           |106    |342.66|0        |102   |2024-01-01 11:09:51|
+|195           |102    |402.46|0        |104   |2024-01-01 11:11:01|
+|199           |109    |449.43|0        |107   |2024-01-01 11:12:31|
+|2             |104    |337.1 |2        |1     |2024-01-01 10:00:26|
+|29            |103    |447.84|2        |9     |2024-01-01 10:10:46|
+|35            |105    |369.77|2        |11    |2024-01-01 10:12:53|
+|38            |101    |323.64|2        |12    |2024-01-01 10:14:02|
+|41            |101    |387.32|2        |14    |2024-01-01 10:14:53|
+|44            |103    |466.81|2        |16    |2024-01-01 10:16:10|
+|58            |101    |375.72|2        |20    |2024-01-01 10:22:07|
+|59            |105    |432.39|2        |21    |2024-01-01 10:22:31|
+|60            |103    |497.05|2        |22    |2024-01-01 10:23:05|
+|67            |101    |305.75|2        |23    |2024-01-01 10:25:12|
+|68            |105    |340.77|2        |24    |2024-01-01 10:25:35|
+|72            |105    |413.19|2        |27    |2024-01-01 10:27:13|
+|76            |105    |457.38|2        |28    |2024-01-01 10:28:47|
+|79            |105    |382.39|2        |29    |2024-01-01 10:29:24|
+|80            |101    |368.92|2        |30    |2024-01-01 10:29:33|
+|92            |105    |480.91|2        |33    |2024-01-01 10:34:21|
+|94            |101    |454.16|2        |34    |2024-01-01 10:35:18|
+|101           |105    |399.54|2        |36    |2024-01-01 10:38:11|
+|103           |104    |412.21|2        |37    |2024-01-01 10:39:04|
+|107           |104    |413.12|2        |39    |2024-01-01 10:40:21|
+|109           |105    |366.87|2        |41    |2024-01-01 10:40:54|
+|114           |105    |485.71|2        |42    |2024-01-01 10:42:20|
+|115           |105    |336.56|2        |43    |2024-01-01 10:42:56|
+|116           |103    |383.92|2        |44    |2024-01-01 10:43:17|
+|117           |105    |473.23|2        |45    |2024-01-01 10:43:22|
+|124           |105    |334.27|2        |49    |2024-01-01 10:45:25|
+|131           |105    |337.8 |2        |52    |2024-01-01 10:47:57|
+|135           |105    |327.94|2        |54    |2024-01-01 10:49:25|
+|136           |104    |340.46|2        |55    |2024-01-01 10:49:34|
+|137           |104    |360.2 |2        |56    |2024-01-01 10:50:12|
+|164           |103    |468.49|2        |64    |2024-01-01 11:00:07|
+|171           |105    |307.09|2        |67    |2024-01-01 11:02:26|
+|194           |105    |488.45|2        |77    |2024-01-01 11:10:23|
+|197           |101    |317.74|2        |78    |2024-01-01 11:11:37|
+|4             |110    |315.02|1        |0     |2024-01-01 10:01:02|
+|18            |110    |331.33|1        |2     |2024-01-01 10:06:06|
+|63            |110    |316.44|1        |6     |2024-01-01 10:24:06|
+|75            |110    |306.37|1        |7     |2024-01-01 10:28:17|
+|77            |110    |463.52|1        |8     |2024-01-01 10:28:52|
+|139           |110    |497.23|1        |10    |2024-01-01 10:50:46|
+|168           |110    |422.8 |1        |11    |2024-01-01 11:01:45|
++--------------+-------+------+---------+------+-------------------+
+[app] stopping query (status: Stopped)
+[listener] batch=0 inputRows=200 triggerExecution=3588ms inputRows/s=0.0 processedRows/s=55.7 endOffset={"transactions":{"2":80,"1":12,"0":108}}
+[listener] query terminated id=391ebb7a-9ebe-47f2-b3f4-a7d91e882beb exception=None
+[app] Spark session stopped
+## 5b combined filter: amount > 300 AND user_id = 108
+$ ./scripts/spark.sh --mode filter --threshold 300 --user 108 --trigger available-now
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=filter sink=console
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[listener] query started id=fab8755d-980e-45f2-a5e3-88d1535f4ca0 name=filter_console
+[app] query 'filter_console' started, isActive=True
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++--------------+-------+------+---------+------+-------------------+
+|transaction_id|user_id|amount|partition|offset|event_time         |
++--------------+-------+------+---------+------+-------------------+
+|15            |108    |353.71|0        |6     |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |7     |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |44    |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |45    |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |51    |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |92    |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |100   |2024-01-01 11:07:54|
++--------------+-------+------+---------+------+-------------------+
+[app] stopping query (status: Stopped)
+[listener] batch=0 inputRows=200 triggerExecution=4009ms inputRows/s=0.0 processedRows/s=49.9 endOffset={"transactions":{"2":80,"1":12,"0":108}}
+[listener] query terminated id=fab8755d-980e-45f2-a5e3-88d1535f4ca0 exception=None
+[app] Spark session stopped
+## 5c keyword filter on the raw string (no parsing)
+$ ./scripts/spark.sh --mode raw --contains '"user_id":105' --trigger available-now
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=raw sink=console
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- key: string (nullable = true)
+ |-- value: string (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- kafka_ts: timestamp (nullable = true)
+[listener] query started id=657f2da8-d32e-445e-8691-59c980e036ff name=raw_console
+[app] query 'raw_console' started, isActive=True
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++---+--------------------------------------------------------------------------------------+------------+---------+------+-----------------------+
+|key|value                                                                                 |topic       |partition|offset|kafka_ts               |
++---+--------------------------------------------------------------------------------------+------------+---------+------+-----------------------+
+|105|{"transaction_id":3,"user_id":105,"amount":115.75,"timestamp":"2024-01-01 10:00:34"}  |transactions|2        |2     |2026-12-07 16:15:04.393|
+|105|{"transaction_id":11,"user_id":105,"amount":93.49,"timestamp":"2024-01-01 10:03:18"}  |transactions|2        |5     |2026-12-07 16:15:04.458|
+|105|{"transaction_id":35,"user_id":105,"amount":369.77,"timestamp":"2024-01-01 10:12:53"} |transactions|2        |11    |2026-12-07 16:15:04.636|
+|105|{"transaction_id":40,"user_id":105,"amount":227.05,"timestamp":"2024-01-01 10:14:24"} |transactions|2        |13    |2026-12-07 16:15:04.671|
+|105|{"transaction_id":42,"user_id":105,"amount":225.4,"timestamp":"2024-01-01 10:15:12"}  |transactions|2        |15    |2026-12-07 16:15:04.685|
+|105|{"transaction_id":45,"user_id":105,"amount":271.1,"timestamp":"2024-01-01 10:16:23"}  |transactions|2        |17    |2026-12-07 16:15:04.706|
+|105|{"transaction_id":59,"user_id":105,"amount":432.39,"timestamp":"2024-01-01 10:22:31"} |transactions|2        |21    |2026-12-07 16:15:04.8  |
+|105|{"transaction_id":68,"user_id":105,"amount":340.77,"timestamp":"2024-01-01 10:25:35"} |transactions|2        |24    |2026-12-07 16:15:04.861|
+|105|{"transaction_id":72,"user_id":105,"amount":413.19,"timestamp":"2024-01-01 10:27:13"} |transactions|2        |27    |2026-12-07 16:15:04.888|
+|105|{"transaction_id":76,"user_id":105,"amount":457.38,"timestamp":"2024-01-01 10:28:47"} |transactions|2        |28    |2026-12-07 16:15:04.914|
+|105|{"transaction_id":79,"user_id":105,"amount":382.39,"timestamp":"2024-01-01 10:29:24"} |transactions|2        |29    |2026-12-07 16:15:04.935|
+|105|{"transaction_id":92,"user_id":105,"amount":480.91,"timestamp":"2024-01-01 10:34:21"} |transactions|2        |33    |2026-12-07 16:15:05.04 |
+|105|{"transaction_id":101,"user_id":105,"amount":399.54,"timestamp":"2024-01-01 10:38:11"}|transactions|2        |36    |2026-12-07 16:15:05.101|
+|105|{"transaction_id":105,"user_id":105,"amount":56.36,"timestamp":"2024-01-01 10:39:34"} |transactions|2        |38    |2026-12-07 16:15:05.126|
+|105|{"transaction_id":109,"user_id":105,"amount":366.87,"timestamp":"2024-01-01 10:40:54"}|transactions|2        |41    |2026-12-07 16:15:05.154|
+|105|{"transaction_id":114,"user_id":105,"amount":485.71,"timestamp":"2024-01-01 10:42:20"}|transactions|2        |42    |2026-12-07 16:15:05.188|
+|105|{"transaction_id":115,"user_id":105,"amount":336.56,"timestamp":"2024-01-01 10:42:56"}|transactions|2        |43    |2026-12-07 16:15:05.196|
+|105|{"transaction_id":117,"user_id":105,"amount":473.23,"timestamp":"2024-01-01 10:43:22"}|transactions|2        |45    |2026-12-07 16:15:05.209|
+|105|{"transaction_id":124,"user_id":105,"amount":334.27,"timestamp":"2024-01-01 10:45:25"}|transactions|2        |49    |2026-12-07 16:15:05.253|
+|105|{"transaction_id":129,"user_id":105,"amount":167.8,"timestamp":"2024-01-01 10:47:09"} |transactions|2        |51    |2026-12-07 16:15:05.285|
+|105|{"transaction_id":131,"user_id":105,"amount":337.8,"timestamp":"2024-01-01 10:47:57"} |transactions|2        |52    |2026-12-07 16:15:05.298|
+|105|{"transaction_id":135,"user_id":105,"amount":327.94,"timestamp":"2024-01-01 10:49:25"}|transactions|2        |54    |2026-12-07 16:15:05.324|
+|105|{"transaction_id":142,"user_id":105,"amount":292.85,"timestamp":"2024-01-01 10:51:37"}|transactions|2        |58    |2026-12-07 16:15:05.369|
+|105|{"transaction_id":152,"user_id":105,"amount":278.37,"timestamp":"2024-01-01 10:55:36"}|transactions|2        |61    |2026-12-07 16:15:05.437|
+|105|{"transaction_id":171,"user_id":105,"amount":307.09,"timestamp":"2024-01-01 11:02:26"}|transactions|2        |67    |2026-12-07 16:15:05.566|
+|105|{"transaction_id":185,"user_id":105,"amount":107.41,"timestamp":"2024-01-01 11:07:03"}|transactions|2        |73    |2026-12-07 16:15:05.664|
+|105|{"transaction_id":189,"user_id":105,"amount":123.88,"timestamp":"2024-01-01 11:08:45"}|transactions|2        |75    |2026-12-07 16:15:05.691|
+|105|{"transaction_id":191,"user_id":105,"amount":229.88,"timestamp":"2024-01-01 11:09:30"}|transactions|2        |76    |2026-12-07 16:15:05.705|
+|105|{"transaction_id":194,"user_id":105,"amount":488.45,"timestamp":"2024-01-01 11:10:23"}|transactions|2        |77    |2026-12-07 16:15:05.724|
++---+--------------------------------------------------------------------------------------+------------+---------+------+-----------------------+
+[app] stopping query (status: Stopped)
+[listener] batch=0 inputRows=200 triggerExecution=3453ms inputRows/s=0.0 processedRows/s=57.9 endOffset={"transactions":{"2":80,"1":12,"0":108}}
+[listener] query terminated id=657f2da8-d32e-445e-8691-59c980e036ff exception=None
+[app] Spark session stopped

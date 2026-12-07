@@ -1,0 +1,159 @@
+# Local .venv run (no Docker for Python/Spark): Python 3.9.6, pyspark 3.5.3 in local[2] mode, project-local JDK, Kafka on localhost:9092
+# Note: by this point the topic holds 8 copies of the CSV (1600 msgs), so user 108 & amount>300 -> 7 x 8 = 56 rows.
+$ ./scripts/local.sh kafka/consumer.py --quiet
+[consumer] partition 0: 864 msgs (offsets 0..863)
+[consumer] partition 1: 96 msgs (offsets 0..95)
+[consumer] partition 2: 640 msgs (offsets 0..639)
+[consumer] total 1600 messages from 'transactions'
+$ ./scripts/local.sh spark_kafka_stream.py --mode filter --threshold 300 --user 108 --trigger available-now
+17:24:19 WARN Utils: Your hostname, <hostname> resolves to a loopback address: 127.0.0.1; using <lan-ip> instead (on interface en0)
+17:24:19 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+:: loading settings :: url = jar:file:<lab3>/.venv/lib/python3.9/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: ~/.ivy2/cache
+The jars for the packages stored in: ~/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-5649b874-ea5f-4831-94cc-165e2b957ae4;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+downloading https://repo1.maven.org/maven2/org/apache/spark/spark-sql-kafka-0-10_2.12/3.5.3/spark-sql-kafka-0-10_2.12-3.5.3.jar ...
+	[SUCCESSFUL ] org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3!spark-sql-kafka-0-10_2.12.jar (74ms)
+downloading https://repo1.maven.org/maven2/org/apache/spark/spark-token-provider-kafka-0-10_2.12/3.5.3/spark-token-provider-kafka-0-10_2.12-3.5.3.jar ...
+	[SUCCESSFUL ] org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3!spark-token-provider-kafka-0-10_2.12.jar (50ms)
+downloading https://repo1.maven.org/maven2/org/apache/kafka/kafka-clients/3.4.1/kafka-clients-3.4.1.jar ...
+	[SUCCESSFUL ] org.apache.kafka#kafka-clients;3.4.1!kafka-clients.jar (293ms)
+downloading https://repo1.maven.org/maven2/com/google/code/findbugs/jsr305/3.0.0/jsr305-3.0.0.jar ...
+	[SUCCESSFUL ] com.google.code.findbugs#jsr305;3.0.0!jsr305.jar (47ms)
+downloading https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar ...
+	[SUCCESSFUL ] org.apache.commons#commons-pool2;2.11.1!commons-pool2.jar (53ms)
+downloading https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.3.4/hadoop-client-runtime-3.3.4.jar ...
+	[SUCCESSFUL ] org.apache.hadoop#hadoop-client-runtime;3.3.4!hadoop-client-runtime.jar (1617ms)
+downloading https://repo1.maven.org/maven2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar ...
+	[SUCCESSFUL ] org.lz4#lz4-java;1.8.0!lz4-java.jar (72ms)
+downloading https://repo1.maven.org/maven2/org/xerial/snappy/snappy-java/1.1.10.5/snappy-java-1.1.10.5.jar ...
+	[SUCCESSFUL ] org.xerial.snappy#snappy-java;1.1.10.5!snappy-java.jar(bundle) (227ms)
+downloading https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar ...
+	[SUCCESSFUL ] org.slf4j#slf4j-api;2.0.7!slf4j-api.jar (45ms)
+downloading https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-api/3.3.4/hadoop-client-api-3.3.4.jar ...
+	[SUCCESSFUL ] org.apache.hadoop#hadoop-client-api;3.3.4!hadoop-client-api.jar (945ms)
+downloading https://repo1.maven.org/maven2/commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar ...
+	[SUCCESSFUL ] commons-logging#commons-logging;1.1.3!commons-logging.jar (39ms)
+:: resolution report :: resolve 7869ms :: artifacts dl 3471ms
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   11  |   11  |   11  |   0   ||   11  |   11  |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-5649b874-ea5f-4831-94cc-165e2b957ae4
+	confs: [default]
+	11 artifacts copied, 0 already retrieved (57002kB/30ms)
+17:24:31 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+[app] Spark 3.5.3 master=local[2] mode=filter sink=console
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[listener] query started id=7fec2b32-851a-4e0e-8145-17cb4af08fa1 name=filter_console
+[app] query 'filter_console' started, isActive=True
+[Stage 0:>                                                          (0 + 2) / 3][Stage 0:===================>                                       (1 + 2) / 3][Stage 0:=======================================>                   (2 + 1) / 3]                                                                                -------------------------------------------
+Batch: 0
+-------------------------------------------
++--------------+-------+------+---------+------+-------------------+
+|transaction_id|user_id|amount|partition|offset|event_time         |
++--------------+-------+------+---------+------+-------------------+
+|15            |108    |353.71|0        |6     |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |7     |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |44    |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |45    |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |51    |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |92    |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |100   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |114   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |115   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |152   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |153   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |159   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |200   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |208   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |222   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |223   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |260   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |261   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |267   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |308   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |316   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |330   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |331   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |368   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |369   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |375   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |416   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |424   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |438   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |439   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |476   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |477   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |483   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |524   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |532   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |546   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |547   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |584   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |585   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |591   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |632   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |640   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |654   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |655   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |692   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |693   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |699   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |740   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |748   |2024-01-01 11:07:54|
+|15            |108    |353.71|0        |762   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |763   |2024-01-01 10:05:04|
+|86            |108    |369.82|0        |800   |2024-01-01 10:32:23|
+|87            |108    |428.71|0        |801   |2024-01-01 10:32:44|
+|96            |108    |302.48|0        |807   |2024-01-01 10:36:11|
+|175           |108    |300.06|0        |848   |2024-01-01 11:04:05|
+|187           |108    |300.91|0        |856   |2024-01-01 11:07:54|
++--------------+-------+------+---------+------+-------------------+
+[app] stopping query (status: Stopped)
+[listener] batch=0 inputRows=1600 triggerExecution=2755ms inputRows/s=0.0 processedRows/s=580.6 endOffset={"transactions":{"2":640,"1":96,"0":864}}
+[listener] query terminated id=7fec2b32-851a-4e0e-8145-17cb4af08fa1 exception=None
+[app] Spark session stopped

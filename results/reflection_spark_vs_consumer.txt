@@ -1,0 +1,34 @@
+# Reflection experiment - Spark Structured Streaming vs a plain Kafka consumer on the same topic
+
+## 1. a normal Kafka consumer group commits its position IN KAFKA
+$ ./scripts/lab.sh kafka/consumer.py --group debug-group --commit --quiet
+[consumer] partition 0: 864 msgs (offsets 0..863)
+[consumer] partition 1: 96 msgs (offsets 0..95)
+[consumer] partition 2: 640 msgs (offsets 0..639)
+[consumer] total 1600 messages from 'transactions'
+
+$ ./scripts/kafka.sh kafka-consumer-groups --list
+debug-group
+
+$ ./scripts/kafka.sh kafka-consumer-groups --describe --group debug-group
+
+Consumer group 'debug-group' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+debug-group     transactions    1          96              96              0               -               -               -
+debug-group     transactions    2          640             640             0               -               -               -
+debug-group     transactions    0          864             864             0               -               -               -
+
+## 2. Spark ran 10+ queries on this topic, yet no Spark consumer group exists in Kafka at all:
+$ ./scripts/kafka.sh kafka-consumer-groups --list | grep -c spark
+0
+
+## 3. Spark keeps its position in its OWN checkpoint instead:
+$ tail -1 checkpoints/parsed_file/offsets/6
+{"transactions":{"2":640,"1":96,"0":864}}
+
+## 4. end offsets of the topic (both readers saw the same log; neither deleted anything)
+$ ./scripts/kafka.sh kafka-get-offsets --topic transactions
+transactions:0:864
+transactions:1:96
+transactions:2:640

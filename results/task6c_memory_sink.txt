@@ -1,0 +1,53 @@
+# Task 6c - memory sink: filter amount>300 into an in-memory table; the driver queries it with SQL every 5 s
+$ ./scripts/experiment_live.sh 0.1 --mode filter --threshold 300 --sink memory --trigger "5 seconds" --run-seconds 40
+>>> 16:19:15 starting producer (200 events, 0.1s apart)
+[producer] sent 200 events to 'transactions' in 22.0s
+>>> 16:19:38 producer done, waiting for Spark to finish
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=filter sink=memory
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] result schema:
+root
+ |-- transaction_id: integer (nullable = true)
+ |-- user_id: integer (nullable = true)
+ |-- amount: double (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+[listener] query started id=ed5e3a5e-6be6-45f9-a4a8-7c19960f01c6 name=filter_memory
+[app] query 'filter_memory' started, isActive=True
+[listener] batch=0 inputRows=0 triggerExecution=2000ms inputRows/s=0.0 processedRows/s=0.0 endOffset={"transactions":{"2":240,"1":36,"0":324}}
+[memory 16:19:17] table 'filter_memory': rows=0 sum(amount)=None
+[listener] batch=1 inputRows=33 triggerExecution=1486ms inputRows/s=6.6 processedRows/s=22.2 endOffset={"transactions":{"2":251,"1":41,"0":341}}
+[memory 16:19:22] table 'filter_memory': rows=10 sum(amount)=3838.09
+[listener] batch=2 inputRows=46 triggerExecution=774ms inputRows/s=9.2 processedRows/s=59.4 endOffset={"transactions":{"2":270,"1":45,"0":364}}
+[memory 16:19:28] table 'filter_memory': rows=33 sum(amount)=12929.81
+[listener] batch=3 inputRows=45 triggerExecution=485ms inputRows/s=9.0 processedRows/s=92.8 endOffset={"transactions":{"2":290,"1":45,"0":389}}
+[memory 16:19:33] table 'filter_memory': rows=60 sum(amount)=23624.45
+[listener] batch=4 inputRows=46 triggerExecution=734ms inputRows/s=9.2 processedRows/s=62.7 endOffset={"transactions":{"2":307,"1":48,"0":415}}
+[memory 16:19:38] table 'filter_memory': rows=75 sum(amount)=29814.82
+[listener] batch=5 inputRows=30 triggerExecution=638ms inputRows/s=6.0 processedRows/s=47.0 endOffset={"transactions":{"2":320,"1":48,"0":432}}
+[memory 16:19:44] table 'filter_memory': rows=89 sum(amount)=34902.55
+[memory 16:19:49] table 'filter_memory': rows=89 sum(amount)=34902.55
+[memory 16:19:54] table 'filter_memory': rows=89 sum(amount)=34902.55
+[app] stopping query (status: Waiting for next trigger)
+[listener] query terminated id=ed5e3a5e-6be6-45f9-a4a8-7c19960f01c6 exception=None
+[memory final] table 'filter_memory': rows=89 sum(amount)=34902.55
++--------------+-------+------+---------+------+-------------------+
+|transaction_id|user_id|amount|partition|offset|event_time         |
++--------------+-------+------+---------+------+-------------------+
+|6             |102    |474.14|0        |324   |2024-01-01 10:01:28|
+|15            |108    |353.71|0        |330   |2024-01-01 10:04:47|
+|16            |108    |381.58|0        |331   |2024-01-01 10:05:04|
+|17            |100    |364.4 |0        |332   |2024-01-01 10:05:41|
+|24            |100    |450.75|0        |335   |2024-01-01 10:08:18|
++--------------+-------+------+---------+------+-------------------+
+only showing top 5 rows
+[app] Spark session stopped

@@ -1,0 +1,31 @@
+# Task 2/3 - SparkSession, Kafka source, schema of the streaming DataFrame
+$ ./scripts/spark.sh --mode schema
+[app] Spark 3.5.3 master=spark://spark-master:7077 mode=schema sink=console
+[app] raw.isStreaming = True
+root
+ |-- key: binary (nullable = true)
+ |-- value: binary (nullable = true)
+ |-- topic: string (nullable = true)
+ |-- partition: integer (nullable = true)
+ |-- offset: long (nullable = true)
+ |-- timestamp: timestamp (nullable = true)
+ |-- timestampType: integer (nullable = true)
+[app] Trying a batch action (count) on the streaming DataFrame ...
+[app]   -> AnalysisException: Queries with streaming sources must be executed with writeStream.start();
+[app] batch read of the same topic: isStreaming=False, count=200
++---------+-----+
+|partition|count|
++---------+-----+
+|        0|  108|
+|        1|   12|
+|        2|   80|
++---------+-----+
++---+-------------------------------------------------------------------------------------+---------+------+
+|key|value                                                                                |partition|offset|
++---+-------------------------------------------------------------------------------------+---------+------+
+|102|{"transaction_id":6,"user_id":102,"amount":474.14,"timestamp":"2024-01-01 10:01:28"} |0        |0     |
+|102|{"transaction_id":8,"user_id":102,"amount":105.6,"timestamp":"2024-01-01 10:02:16"}  |0        |1     |
+|106|{"transaction_id":10,"user_id":106,"amount":170.17,"timestamp":"2024-01-01 10:03:09"}|0        |2     |
++---+-------------------------------------------------------------------------------------+---------+------+
+only showing top 3 rows
+[app] the same rows before the string cast (binary key/value):

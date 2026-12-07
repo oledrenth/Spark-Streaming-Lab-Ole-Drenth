@@ -1,0 +1,47 @@
+# Task 1 - Start Kafka and Spark (2026-12-07 17:14:48)
+
+$ docker compose ps
+NAME           IMAGE                 STATUS                    PORTS
+kafka          apache/kafka:3.9.0    Up 26 seconds (healthy)   0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+spark-master   spark-streaming-lab   Up 19 seconds (healthy)   0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp, 0.0.0.0:7077->7077/tcp, [::]:7077->7077/tcp, 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+spark-worker   spark-streaming-lab   Up 13 seconds (healthy)   0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp
+
+$ ./scripts/kafka.sh kafka-broker-api-versions | head -1
+localhost:9092 (id: 1 rack: null) -> (
+
+$ docker compose exec kafka /opt/kafka/bin/kafka-server-start.sh --version
+3.9.0
+
+$ ./scripts/create_topic.sh transactions 3
+Created topic transactions.
+Topic: transactions	TopicId: uDKSroMVRReQkDTuPVdGWw	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+	Topic: transactions	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: transactions	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: transactions	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+$ curl -s localhost:8080/json/   (Spark master status)
+{
+ "url": "spark://spark-master:7077",
+ "status": "ALIVE",
+ "aliveworkers": 1,
+ "cores": 2,
+ "memory": 1024,
+ "activeapps": []
+}
+ worker: 172.18.0.4 ALIVE 2 cores 1024 MB
+
+$ docker compose exec spark-master spark-submit --version
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.3
+Using Scala version 2.12.18, OpenJDK 64-Bit Server VM, 17.0.12
+
+$ ls /opt/spark/jars | grep kafka   (connector baked into the image)
+commons-pool2-2.11.1.jar
+kafka-clients-3.4.1.jar
+spark-sql-kafka-0-10_2.12-3.5.3.jar
+spark-token-provider-kafka-0-10_2.12-3.5.3.jar
+
+# Two separate systems: separate containers, separate processes, separate ports
+PID                 COMMAND
+979                 java
+PID                 COMMAND
+2375                java
