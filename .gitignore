@@ -1,0 +1,10 @@
+.venv/
+.jdk/
+__pycache__/
+*.pyc
+output/
+checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+.DS_Store
